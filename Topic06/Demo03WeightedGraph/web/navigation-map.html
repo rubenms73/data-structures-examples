@@ -47,13 +47,13 @@ footer{padding:0 30px 22px;font-size:11px;line-height:1.7;color:#536d76}a{color:
 const data = JSON.parse(document.getElementById('navigation-data').textContent);
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const titles = ['1. No incident', '2. Road closed', '3. Road reopened', '4. Heavy traffic (+1000)', '5. Traffic cleared'];
+const titles = ['1. No incident', '2. Road closed', '3. Road reopened', '4. Light traffic (+5)', '5. Heavy traffic (+10)'];
 const explanations = [
     'Start here: all roads are available at their original weights. Dijkstra chooses the lowest-cost route. With no penalties, cost equals physical distance.',
-    'Closure: the affected directed connections are removed from the graph. They cannot be used, even if there is no alternative. Dijkstra must find another route or report that the destination is unreachable.',
-    'Reopening: the removed connections are added back with their original weights. This checks that restoring the network recovers the original minimum cost.',
-    'Traffic simulation: the roads remain available, but each affected connection receives a penalty of 1000 cost units. Dijkstra may still use one if it is the cheapest available option or the only way through.',
-    'Traffic cleared: the penalty returns to zero. All roads again have their original weights, so the original minimum cost is recovered.'
+    'Closure: the affected directed connections are closed and left out of the graph. They cannot be used, even if there is no alternative. Dijkstra must find another route or report that the destination is unreachable.',
+    'Reopening: the closed connections are opened again with their original weights. This checks that restoring the network recovers the original minimum cost.',
+    'Light traffic: the roads remain available, but each affected connection receives a penalty of 5 cost units. The detour is about 7.8 km longer, so Dijkstra still takes the penalised road.',
+    'Heavy traffic: the penalty grows to 10 cost units, more than the detour. Now the detour is cheaper, and Dijkstra takes it, although the penalised roads are still available.'
 ];
 const colours = {original:'#2469ba', selected:'#c66509', incident:'#c33743'};
 let selected = 0;
@@ -150,10 +150,10 @@ function render()
         drawRoad(roads.get(leg.roadId), colours.original, 7, '', leg.penalty, 'Original route');
     for (const leg of current.legs)
         drawRoad(roads.get(leg.roadId), colours.selected, 3, '', leg.penalty, 'Selected route');
-    if (selected === 1 || selected === 3)
+    if (selected === 1 || selected >= 3)
         for (const id of data.affected)
-            drawRoad(roads.get(id), colours.incident, 3, '7 7', selected === 3 ? 1000 : 0,
-                selected === 1 ? 'Removed connection (unavailable)' : 'Penalised connection');
+            drawRoad(roads.get(id), colours.incident, 3, '7 7', selected === 3 ? 5 : selected === 4 ? 10 : 0,
+                selected === 1 ? 'Closed connection (unavailable)' : 'Penalised connection');
     // Keep endpoint labels first, suppress overlapping secondary labels at wide zoom.
     const names = [...new Set([current.from, current.to, ...current.localities, ...data.scenarios[0].localities])];
     const scale = Math.max(camera[2] / $('map').clientWidth, camera[3] / $('map').clientHeight);
@@ -201,7 +201,7 @@ function select(index)
     $('step-explanation').textContent=explanations[index];
     $('distance').textContent=route.reachable?number(route.kilometres):'—';
     $('cost').textContent=route.reachable?number(route.cost):'∞';
-    $('status').textContent=!route.reachable?'No route is available.':index===1?'Road closed: affected connections cannot be used.':index===3?'Heavy traffic: +1000 cost units per affected connection; roads remain usable.':index===2?'Road reopened: original weights restored.':index===4?'Traffic cleared: penalties removed.':'No incident: routing cost equals physical distance.';
+    $('status').textContent=!route.reachable?'No route is available.':index===1?'Road closed: affected connections cannot be used.':index===3?'Light traffic: +5 cost units per affected connection; roads remain usable.':index===2?'Road reopened: original weights restored.':index===4?'Heavy traffic: +10 cost units per affected connection; roads remain usable.':'No incident: routing cost equals physical distance.';
     $('route-names').textContent=route.reachable?route.localities.join(' → '):`${route.from} → ${route.to}: unreachable`;
     $('detail').textContent='Choose a coloured road to inspect it.';
     $('legs').replaceChildren();

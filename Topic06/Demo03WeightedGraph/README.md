@@ -2,9 +2,9 @@
 
 ## Goal and prerequisites
 
-Choose an origin and a destination, compute a route, remove a road and ask
-Dijkstra's algorithm for an alternative. Then restore the road, give it a large
-temporary weight, and repeat. The program prints the road alternatives actually
+Choose an origin and a destination, compute a route, close a road and ask
+Dijkstra's algorithm for an alternative. Then reopen the road, give it a small
+and then a larger temporary penalty, and see when the route changes. The program prints the road alternatives actually
 selected, together with their physical length in kilometres and, separately, the
 routing cost.
 
@@ -510,20 +510,19 @@ The old invented network is kept only as a fixture for regression tests, in
 
 1. **Original route.** Look at its localities, road IDs and references,
    kilometres and total cost. With no incidents, the cost equals the distance.
-2. **Connections removed.** Call `removeRoad(id)` and recompute. Keep the
-   removed objects, so that they can be restored with `addRoad`.
-3. **Connections restored.** Recompute with the original network.
-4. **Large temporary penalty.** Add 1000 cost units to each affected connection
-   and recompute. The road still exists, and it may be chosen if no cheaper
-   route is available. This is not the same as removing or closing it.
-5. **Penalty removed.** Set the penalty back to zero and recompute once more.
+2. **Connections closed.** Call `setClosed(true)` on the affected roads and
+   recompute. A closed road is left out of the graph.
+3. **Connections reopened.** Call `setClosed(false)` and recompute with the
+   original network.
+4. **Small penalty.** Add 5 cost units to each affected connection. The detour
+   through the AP-66 is 7.845 km longer, so the penalised road is still the best.
+5. **Larger penalty.** Raise the penalty to 10 cost units. Now the detour is
+   cheaper, and Dijkstra takes it, although the penalised road can still be used.
 
-`try`/`finally` makes sure that temporary changes are undone even if the
-recalculation fails. These experiments never change the JSON file. Every
-scenario shown runs both implementations of Dijkstra's algorithm and compares
-all the computed costs.
+At the end the penalties go back to zero. These experiments never change the
+JSON file.
 
-For the Pajares pass, the demonstration removes or penalises **every represented
+For the Pajares pass, the demonstration closes or penalises **every represented
 connection tagged `N-630-Pajares`, in both directions**. These tags identify the
 N-630 route geometry that crosses the area of the pass, not every road with the
 N-630 reference. The JSON documents the coordinate bounds, and the evidence file
@@ -541,17 +540,17 @@ stretches of the same physical road.
 | Step | Change to the graph | Meaning |
 | --- | --- | --- |
 | 1. No incident | Original weights | Calculate the baseline route. |
-| 2. Road closed | Remove affected connections | These roads cannot be used, even if no alternative exists. |
-| 3. Road reopened | Add them back | Recover the original minimum cost. |
-| 4. Heavy traffic (+1000) | Keep the roads and increase their weights | A penalised road remains usable if it is still the best or only option. |
-| 5. Traffic cleared | Reset penalties to zero | Recover the original minimum cost again. |
+| 2. Road closed | Close the affected connections | These roads cannot be used, even if no alternative exists. |
+| 3. Road reopened | Open them again | Recover the original minimum cost. |
+| 4. Light traffic (+5) | Keep the roads and add 5 to their weights | The penalty is smaller than the detour: the route does not change, but it costs 5 more. |
+| 5. Heavy traffic (+10) | Add 10 instead | The penalty is larger than the detour: the route changes, although the roads are still usable. |
 
-For the bundled trip from Oviedo to León, steps **1, 3 and 5** use Pajares,
-while steps **2 and 4** use the AP-66; the repeated results show that the
-network has been restored. Other trips may behave differently, because a closure
-and a large penalty are not equivalent. The penalty is a classroom simulation of
-traffic, not a measurement in minutes. Where the blue and orange lines overlap,
-the original route and the selected route share the same road.
+For the bundled trip from Gijón to Madrid, steps **1, 3 and 4** cross the
+Pajares pass, while steps **2 and 5** take the AP-66. A closure and a penalty
+are not equivalent: a penalised road is still chosen while it remains the
+cheapest option. The penalty is a classroom simulation of traffic, not a
+measurement in minutes. Where the blue and orange lines overlap, the original
+route and the selected route share the same road.
 
 ## Distance, cost and alternatives
 
@@ -589,19 +588,20 @@ algorithm without changing their graph contract.
 
 - `Road`: one directed alternative, with immutable identifying data and
   distance, a closure flag and penalty that can change, and explicit validation.
-- `NavigationNetwork`: the localities and alternative roads, their removal and
-  restoration, and the construction of the current weighted graph.
+- `NavigationNetwork`: the localities and alternative roads, and the
+  construction of the current weighted graph from the open roads.
 - `WeightedGraph`: sorted adjacency maps, plus Dijkstra with a linear scan for
   the minimum and with a priority queue of immutable entries that skips stale
   ones. A copy of a graph owns its own maps, and read-only views of the
   neighbours prevent structural changes from outside.
-- `ShortestPaths`: an independent snapshot of distances and predecessors, and
+- `ShortestPaths`: an independent snapshot of the distances and the previous
+  vertex of each one (`distances()` and `previous()`), and
   path reconstruction.
 - `Route`: the selected roads and the costs captured for them, kept separate
   from the distance.
 - `NavigationNetworkReader`: strict UTF-8 JSON loading with Gson and simple
   checks.
-- `Main`: the five scenarios, with restoration in `finally` blocks.
+- `Main`: the five scenarios, closing, reopening and penalising the affected roads.
 - `NavigationMapWriter` and `web/navigation-map.html`: offline visualisation of
   the saved results.
 
@@ -662,7 +662,8 @@ number of selected ordered pairs. Building the current graph has an expected
 cost of O(R + (V + E) log(V + 1)), using hash lookups to select the alternatives
 and sorted maps for the basic graph. The linear version of Dijkstra's algorithm
 takes O(V² + E log(V + 1)), and the heap version takes O((V + E) log(V + 1)) on
-this simple graph; the demo runs both for comparison. Each scenario is
+this simple graph. The demo uses the heap version; the tests check that both
+versions give the same distances. Each scenario is
 recomputed from scratch rather than with an incremental shortest-path algorithm.
 The code follows Java 17, Allman style and four-space indentation.
 
@@ -689,7 +690,7 @@ Physical distance: 521.107 km; routing cost: 521.107
 
 Incident: N-630-Pajares in both directions (4 represented connections)
 
-2. Road closed (affected connections removed)
+2. Road closed (affected connections cannot be used)
 Route request: Gijón -> Madrid
 Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
 Selected directed road connections: 5
@@ -711,7 +712,18 @@ Selected directed road connections: 5
   Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
 Physical distance: 521.107 km; routing cost: 521.107
 
-4. Heavy traffic (+1000 cost units per affected connection; roads remain usable)
+4. Light traffic (+5 cost units per affected connection)
+Route request: Gijón -> Madrid
+Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
+Selected directed road connections: 5
+  Gijón -> Oviedo | road-02 | GJ-81, A-8, A-66R, A-63, O-12, N-630 | 33.768 km | penalty 0.000
+  Oviedo -> León | pajares-south | O-12, A-66, N-630, N-630A | 114.917 km | penalty 5.000
+  León -> Palencia | road-44 | LE-20, LE-30, A-60, A-231, CL-615 | 133.424 km | penalty 0.000
+  Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
+  Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
+Physical distance: 521.107 km; routing cost: 526.107
+
+5. Heavy traffic (+10 cost units per affected connection)
 Route request: Gijón -> Madrid
 Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
 Selected directed road connections: 5
@@ -721,17 +733,5 @@ Selected directed road connections: 5
   Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
   Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
 Physical distance: 528.953 km; routing cost: 528.953
-
-5. Traffic cleared (penalties removed)
-Route request: Gijón -> Madrid
-Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
-Selected directed road connections: 5
-  Gijón -> Oviedo | road-02 | GJ-81, A-8, A-66R, A-63, O-12, N-630 | 33.768 km | penalty 0.000
-  Oviedo -> León | pajares-south | O-12, A-66, N-630, N-630A | 114.917 km | penalty 0.000
-  León -> Palencia | road-44 | LE-20, LE-30, A-60, A-231, CL-615 | 133.424 km | penalty 0.000
-  Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
-  Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
-Physical distance: 521.107 km; routing cost: 521.107
-Both algorithms give the same distances for every scenario.
 Offline map: bin/navigation-map.html
 ```

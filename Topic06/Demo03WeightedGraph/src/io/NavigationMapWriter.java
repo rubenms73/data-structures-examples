@@ -31,7 +31,7 @@ public class NavigationMapWriter
      * Missing optional geographic metadata is reported by the viewer, not invented.
      *
      * @param networkFile the same JSON document used to load the navigation network
-     * @param routes original, removed, restored, penalised and restored snapshots;
+     * @param routes original, closed, reopened and two penalised snapshots;
      *               a single snapshot is allowed when no incident can be applied
      * @param affected roads affected by the incident, including reverse connections
      * @param output destination HTML file; its parent directory is created if needed

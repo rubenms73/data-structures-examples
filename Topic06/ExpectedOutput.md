@@ -116,7 +116,7 @@ Physical distance: 521.107 km; routing cost: 521.107
 
 Incident: N-630-Pajares in both directions (4 represented connections)
 
-2. Road closed (affected connections removed)
+2. Road closed (affected connections cannot be used)
 Route request: Gijón -> Madrid
 Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
 Selected directed road connections: 5
@@ -138,7 +138,18 @@ Selected directed road connections: 5
   Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
 Physical distance: 521.107 km; routing cost: 521.107
 
-4. Heavy traffic (+1000 cost units per affected connection; roads remain usable)
+4. Light traffic (+5 cost units per affected connection)
+Route request: Gijón -> Madrid
+Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
+Selected directed road connections: 5
+  Gijón -> Oviedo | road-02 | GJ-81, A-8, A-66R, A-63, O-12, N-630 | 33.768 km | penalty 0.000
+  Oviedo -> León | pajares-south | O-12, A-66, N-630, N-630A | 114.917 km | penalty 5.000
+  León -> Palencia | road-44 | LE-20, LE-30, A-60, A-231, CL-615 | 133.424 km | penalty 0.000
+  Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
+  Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
+Physical distance: 521.107 km; routing cost: 526.107
+
+5. Heavy traffic (+10 cost units per affected connection)
 Route request: Gijón -> Madrid
 Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
 Selected directed road connections: 5
@@ -148,17 +159,5 @@ Selected directed road connections: 5
   Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
   Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
 Physical distance: 528.953 km; routing cost: 528.953
-
-5. Traffic cleared (penalties removed)
-Route request: Gijón -> Madrid
-Localities: [Gijón, Oviedo, León, Palencia, Valladolid, Madrid]
-Selected directed road connections: 5
-  Gijón -> Oviedo | road-02 | GJ-81, A-8, A-66R, A-63, O-12, N-630 | 33.768 km | penalty 0.000
-  Oviedo -> León | pajares-south | O-12, A-66, N-630, N-630A | 114.917 km | penalty 0.000
-  León -> Palencia | road-44 | LE-20, LE-30, A-60, A-231, CL-615 | 133.424 km | penalty 0.000
-  Palencia -> Valladolid | road-45 | P-11, A-67, A-62, VA-20 | 48.758 km | penalty 0.000
-  Valladolid -> Madrid | road-55 | N-601, AP-6, A-6 | 190.241 km | penalty 0.000
-Physical distance: 521.107 km; routing cost: 521.107
-Both algorithms give the same distances for every scenario.
 Offline map: bin/navigation-map.html
 ```

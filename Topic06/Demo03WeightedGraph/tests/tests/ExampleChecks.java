@@ -54,6 +54,8 @@ public class ExampleChecks
         rejects(IllegalArgumentException.class, () -> graph.dijkstraHeap(1));
         rejects(NullPointerException.class, () -> graph.addEdge(null, 1, 1));
         equal(false, graph.addEdge(1, 1, 0));
+        rejects(IllegalArgumentException.class, () -> graph.addEdge(1, 2, Double.NaN));
+        rejects(IllegalArgumentException.class, () -> graph.addEdge(1, 2, Double.POSITIVE_INFINITY));
         equal(0, graph.vertexCount());
         graph.addEdge(1, 2, 3);
         graph.addEdge(2, 1, 4);
@@ -89,7 +91,7 @@ public class ExampleChecks
         rejects(IllegalArgumentException.class, () -> result.pathTo(99));
         rejects(NullPointerException.class, () -> result.pathTo(null));
         rejects(UnsupportedOperationException.class, () -> result.distances().clear());
-        rejects(UnsupportedOperationException.class, () -> result.predecessors().clear());
+        rejects(UnsupportedOperationException.class, () -> result.previous().clear());
         result.pathTo(3).clear();
         equal(List.of(1, 2, 3), result.pathTo(3));
         graph.removeVertex(2);

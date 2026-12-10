@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.List;
 import java.util.ArrayList;
 
-/** A classroom navigation demo: remove a road, restore it and penalise it temporarily. */
+/** A classroom navigation demo: close a road, reopen it and penalise it temporarily. */
 public class Main
 {
     private Main()
@@ -42,73 +42,46 @@ public class Main
             if (road.from().equals("Oviedo") && road.to().equals("León"))
                 System.out.printf(Locale.ROOT, "  %s | %s | %.3f km%n", road.id(), road.name(), road.kilometres());
         List<Route> snapshots = new ArrayList<>();
-        Route baseline = network.route(from, to);
-        show(snapshots, "1. No incident (original weights)", baseline);
-        if (!baseline.reachable() || baseline.legs.isEmpty())
-        {
-            writeMap(file, snapshots, List.of());
-            return;
-        }
-        String roadId = baseline.legs.get(0).roadId;
-        String corridor = null;
-        // Prefer Pajares: the real kilometre weights make it shorter than AP-66.
-        for (String candidate : List.of("N-630-Pajares", "AP-66"))
-        {
-            for (Route.Leg leg : baseline.legs)
-                if (network.road(leg.roadId).usesCorridor(candidate))
-                {
-                    roadId = leg.roadId;
-                    corridor = candidate;
-                    break;
-                }
-            if (corridor != null)
-                break;
-        }
-        if (args.length == 4)
-            roadId = args[3];
+        show(snapshots, "1. No incident (original weights)", network.route(from, to));
+        // The incident affects every connection of the Pajares pass, in both directions,
+        // or only the directed road given on the command line.
         List<Road> affected = new ArrayList<>();
-        if (args.length != 4 && corridor != null)
+        if (args.length == 4)
         {
-            // Corridors overlap. An incident must affect EVERY connection using it,
-            // including the separately measured reverse directions.
-            for (Road road : network.roads())
-                if (road.usesCorridor(corridor))
-                    affected.add(road);
-            System.out.println("\nIncident: " + corridor + " in both directions (" + affected.size()
-                    + " represented connections)");
+            affected.add(network.road(args[3]));
+            System.out.println("\nIncident: directed connection " + args[3]);
         }
         else
         {
-            affected.add(network.road(roadId));
-            System.out.println("\nIncident: directed connection " + roadId);
+            for (Road road : network.roads())
+                if (road.usesCorridor("N-630-Pajares"))
+                    affected.add(road);
+            System.out.println("\nIncident: N-630-Pajares in both directions (" + affected.size()
+                    + " represented connections)");
         }
-        for (Road road : affected)
-            network.removeRoad(road.id());
-        try
-        {
-            show(snapshots, "2. Road closed (affected connections removed)", network.route(from, to));
-        }
-        finally
-        {
-            for (Road road : affected)
-                network.addRoad(road);
-        }
+        setClosed(affected, true);
+        show(snapshots, "2. Road closed (affected connections cannot be used)", network.route(from, to));
+        setClosed(affected, false);
         show(snapshots, "3. Road reopened (original weights restored)", network.route(from, to));
-        // The JSON loader starts every road with zero penalty.
-        for (Road road : affected)
-            road.setPenalty(1000);
-        try
-        {
-            show(snapshots, "4. Heavy traffic (+1000 cost units per affected connection; roads remain usable)", network.route(from, to));
-        }
-        finally
-        {
-            for (Road road : affected)
-                road.setPenalty(0);
-        }
-        show(snapshots, "5. Traffic cleared (penalties removed)", network.route(from, to));
-        System.out.println("Both algorithms give the same distances for every scenario.");
+        // A small penalty keeps the road if the detour is still longer; a larger one does not.
+        setPenalty(affected, 5);
+        show(snapshots, "4. Light traffic (+5 cost units per affected connection)", network.route(from, to));
+        setPenalty(affected, 10);
+        show(snapshots, "5. Heavy traffic (+10 cost units per affected connection)", network.route(from, to));
+        setPenalty(affected, 0);
         writeMap(file, snapshots, affected);
+    }
+
+    private static void setClosed(List<Road> roads, boolean closed)
+    {
+        for (Road road : roads)
+            road.setClosed(closed);
+    }
+
+    private static void setPenalty(List<Road> roads, double penalty)
+    {
+        for (Road road : roads)
+            road.setPenalty(penalty);
     }
 
     private static void writeMap(Path file, List<Route> snapshots, List<Road> affected)

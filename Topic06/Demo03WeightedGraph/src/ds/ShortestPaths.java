@@ -16,13 +16,13 @@ public class ShortestPaths<V>
     // Final source-to-vertex costs from one search; infinity means unreachable.
     private final Map<V, Double> distances;
     // Previous vertex on each route; the source has no predecessor.
-    private final Map<V, V> predecessors;
+    private final Map<V, V> previous;
 
     // Only the graph constructs results, after completing a successful search.
-    ShortestPaths(Map<V, Double> distances, Map<V, V> predecessors)
+    ShortestPaths(Map<V, Double> distances, Map<V, V> previous)
     {
         this.distances = Collections.unmodifiableMap(new LinkedHashMap<>(distances));
-        this.predecessors = Collections.unmodifiableMap(new LinkedHashMap<>(predecessors));
+        this.previous = Collections.unmodifiableMap(new LinkedHashMap<>(previous));
     }
 
     /** Ordered, read-only distances; positive infinity means unreachable. */
@@ -32,9 +32,9 @@ public class ShortestPaths<V>
     }
 
     /** Read-only predecessor links; source and unreachable vertices have no entry. */
-    public Map<V, V> predecessors()
+    public Map<V, V> previous()
     {
-        return predecessors;
+        return previous;
     }
 
     /** Returns a distance, rejecting null and vertices absent from this result. */
@@ -63,7 +63,7 @@ public class ShortestPaths<V>
             // Follow predecessor links backwards, inserting at the front
             // so the returned list runs from source to target.
             path.add(0, current);
-            current = predecessors.get(current);
+            current = previous.get(current);
         }
         return path;
     }

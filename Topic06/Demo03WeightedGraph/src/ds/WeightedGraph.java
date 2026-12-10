@@ -81,6 +81,8 @@ public class WeightedGraph<V>
     {
         if (from == null || to == null)
             throw new NullPointerException("Endpoints must not be null");
+        if (Double.isNaN(weight) || Double.isInfinite(weight))
+            throw new IllegalArgumentException("Weight must be a finite number");
         if (cmp.compare(from, to) == 0 || hasEdge(from, to))
             return false;
         addVertex(from);

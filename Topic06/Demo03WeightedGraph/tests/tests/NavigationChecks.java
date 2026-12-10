@@ -3,11 +3,13 @@ package tests;
 import ds.NavigationNetwork;
 import ds.Road;
 import ds.Route;
+import ds.WeightedGraph;
 import io.NavigationNetworkReader;
 import java.io.StringReader;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Small exact examples verify incident behaviour without relying on map data. */
@@ -110,19 +112,34 @@ class NavigationChecks
         check(affected.size() == 4);
         check(!real.road("road-02").usesCorridor("N-630-Pajares"));
         for (Road road : affected)
-            real.removeRoad(road.id());
+            road.setClosed(true);
         check(real.route("Oviedo", "León").legs.get(0).roadId.equals("road-59"));
         double detourCost = real.route("Gijón", "Madrid").cost;
         check(detourCost > originalCost);
         for (Road road : affected)
         {
-            real.addRoad(road);
-            road.setPenalty(1000);
+            road.setClosed(false);
+            road.setPenalty(5);
         }
+        // +5 is less than the 7.845 km detour: Pajares is still chosen.
+        check(real.route("Oviedo", "León").legs.get(0).roadId.equals("pajares-south"));
+        check(Math.abs(real.route("Gijón", "Madrid").cost - (originalCost + 5)) < 1e-9);
+        for (Road road : affected)
+            road.setPenalty(10);
+        // +10 is more than the detour: the route takes the AP-66.
+        check(real.route("Oviedo", "León").legs.get(0).roadId.equals("road-59"));
         check(real.route("Gijón", "Madrid").cost == detourCost);
         for (Road road : affected)
             road.setPenalty(0);
         check(real.route("Gijón", "Madrid").cost == originalCost);
+        // Both versions of Dijkstra agree on the real network, from every locality.
+        WeightedGraph<String> graph = new WeightedGraph<>(Comparator.naturalOrder());
+        for (String locality : real.localities())
+            graph.addVertex(locality);
+        for (Road road : real.roads())
+            graph.addEdge(road.from(), road.to(), road.cost());
+        for (String locality : real.localities())
+            check(graph.dijkstra(locality).distances().equals(graph.dijkstraHeap(locality).distances()));
         rejects(IllegalArgumentException.class,
                 () -> new Road("x", "A", "B", "N", 1, List.of("")));
         return checks;

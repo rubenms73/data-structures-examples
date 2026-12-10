@@ -76,7 +76,7 @@ public class NavigationNetwork
     }
 
     /**
-     * Computes the minimum current cost. Both Dijkstra implementations are checked.
+     * Computes the minimum current cost with Dijkstra's algorithm (heap version).
      * Parallel roads are retained in this network. For this single additive cost,
      * only the cheapest open road for each ordered pair is needed by Dijkstra.
      * Equal costs keep the first inserted alternative, giving reproducible output.
@@ -105,11 +105,8 @@ public class NavigationNetwork
         for (Map<String, Road> outgoing : selected.values())
             for (Road road : outgoing.values())
                 graph.addEdge(road.from(), road.to(), road.cost());
-        ShortestPaths<String> linear = graph.dijkstra(from);
-        ShortestPaths<String> heap = graph.dijkstraHeap(from);
-        if (!linear.distances().equals(heap.distances()))
-            throw new AssertionError("Dijkstra implementations disagree");
-        List<String> vertices = heap.pathTo(to);
+        ShortestPaths<String> paths = graph.dijkstraHeap(from);
+        List<String> vertices = paths.pathTo(to);
         List<Route.Leg> legs = new ArrayList<>();
         for (int i = 1; i < vertices.size(); i++)
         {
@@ -118,6 +115,6 @@ public class NavigationNetwork
             legs.add(new Route.Leg(road.id(), road.from(), road.to(), road.name(),
                     road.kilometres(), road.penalty()));
         }
-        return new Route(from, to, vertices, legs, heap.distanceTo(to));
+        return new Route(from, to, vertices, legs, paths.distanceTo(to));
     }
 }
