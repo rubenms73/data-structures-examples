@@ -316,9 +316,9 @@ flowchart TD
 flowchart TD
     v27["Ponferrada"]
     v37["Lugo"]
-    v38["A Coruña"]
+    v38["La Coruña"]
     v39["Santiago de Compostela"]
-    v40["Ourense"]
+    v40["Orense"]
     v27 <-->|"50: 113.626; 50R: 116.405 km"| v37
     v37 <-->|"51: 97.245; 51R: 100.346 km"| v38
     v38 <-->|"52: 74.591; 52R: 73.687 km"| v39
@@ -330,14 +330,14 @@ flowchart TD
 | --- | --- | --- | ---: | --- |
 | `road-50` | Ponferrada → Lugo | CL-631, A-6, LU-11 | 113.626 | None |
 | `road-50-reverse` | Lugo → Ponferrada | LU-530, A-6, CL-631 | 116.405 | None |
-| `road-51` | Lugo → A Coruña | N-640, A-6, AP-9M, AP-9, AC-11 | 97.245 | None |
-| `road-51-reverse` | A Coruña → Lugo | AC-11, AP-9, AP-9M, A-6, LU-530, LU-P-2925 | 100.346 | None |
-| `road-52` | A Coruña → Santiago de Compostela | AC-11, AP-9, SC-20 | 74.591 | None |
-| `road-52-reverse` | Santiago de Compostela → A Coruña | SC-20, AP-9, AC-11 | 73.687 | None |
-| `road-53` | Santiago de Compostela → Ourense | SC-20, SC-11, AP-53, AG-53, A-52, OU-11, N-120 | 104.211 | None |
-| `road-53-reverse` | Ourense → Santiago de Compostela | N-120, OU-11, A-52, AG-53, AP-53, SC-11, SC-20 | 103.751 | None |
-| `road-54` | Ourense → Ponferrada | N-525, N-540, A-54, A-6, CL-631 | 200.309 | None |
-| `road-54-reverse` | Ponferrada → Ourense | CL-631, A-6, A-54, N-540, N-525 | 200.643 | None |
+| `road-51` | Lugo → La Coruña | N-640, A-6, AP-9M, AP-9, AC-11 | 97.245 | None |
+| `road-51-reverse` | La Coruña → Lugo | AC-11, AP-9, AP-9M, A-6, LU-530, LU-P-2925 | 100.346 | None |
+| `road-52` | La Coruña → Santiago de Compostela | AC-11, AP-9, SC-20 | 74.591 | None |
+| `road-52-reverse` | Santiago de Compostela → La Coruña | SC-20, AP-9, AC-11 | 73.687 | None |
+| `road-53` | Santiago de Compostela → Orense | SC-20, SC-11, AP-53, AG-53, A-52, OU-11, N-120 | 104.211 | None |
+| `road-53-reverse` | Orense → Santiago de Compostela | N-120, OU-11, A-52, AG-53, AP-53, SC-11, SC-20 | 103.751 | None |
+| `road-54` | Orense → Ponferrada | N-525, N-540, A-54, A-6, CL-631 | 200.309 | None |
+| `road-54-reverse` | Ponferrada → Orense | CL-631, A-6, A-54, N-540, N-525 | 200.643 | None |
 
 ### Direct Oviedo–León alternatives
 
@@ -450,7 +450,7 @@ drawing invented straight lines.
 `data/northern-spain.json` contains **42 localities and 120 directed road
 alternatives**. It keeps the original network of Asturias and León and extends
 it to Benavente, Zamora, Salamanca, Valladolid, Palencia, Burgos, Santander,
-Bilbao, Lugo, A Coruña, Santiago de Compostela, Ourense and Madrid.
+Bilbao, Lugo, La Coruña, Santiago de Compostela, Orense and Madrid.
 
 The weights now come from **OSRM routes on OpenStreetMap**, queried on 18
 September 2026. They are road lengths taken from the map, not invented distances

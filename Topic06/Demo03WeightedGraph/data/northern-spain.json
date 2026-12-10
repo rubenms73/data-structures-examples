@@ -42,9 +42,9 @@
     "Santander",
     "Bilbao",
     "Lugo",
-    "A Coruña",
+    "La Coruña",
     "Santiago de Compostela",
-    "Ourense",
+    "Orense",
     "Madrid"
   ],
   "referenceCoordinates": {
@@ -200,7 +200,7 @@
       -7.556,
       43.0097
     ],
-    "A Coruña": [
+    "La Coruña": [
       -8.405,
       43.3623
     ],
@@ -208,7 +208,7 @@
       -8.5448,
       42.8782
     ],
-    "Ourense": [
+    "Orense": [
       -7.8639,
       42.3358
     ],
@@ -1331,7 +1331,7 @@
     {
       "id": "road-51",
       "from": "Lugo",
-      "to": "A Coruña",
+      "to": "La Coruña",
       "name": "N-640, A-6, AP-9M, AP-9, AC-11",
       "variant": "default",
       "km": 97.2446,
@@ -1341,7 +1341,7 @@
     },
     {
       "id": "road-51-reverse",
-      "from": "A Coruña",
+      "from": "La Coruña",
       "to": "Lugo",
       "name": "AC-11, AP-9, AP-9M, A-6, LU-530, LU-P-2925",
       "variant": "default",
@@ -1352,7 +1352,7 @@
     },
     {
       "id": "road-52",
-      "from": "A Coruña",
+      "from": "La Coruña",
       "to": "Santiago de Compostela",
       "name": "AC-11, AP-9, SC-20",
       "variant": "default",
@@ -1364,7 +1364,7 @@
     {
       "id": "road-52-reverse",
       "from": "Santiago de Compostela",
-      "to": "A Coruña",
+      "to": "La Coruña",
       "name": "SC-20, AP-9, AC-11",
       "variant": "default",
       "km": 73.68730000000001,
@@ -1375,7 +1375,7 @@
     {
       "id": "road-53",
       "from": "Santiago de Compostela",
-      "to": "Ourense",
+      "to": "Orense",
       "name": "SC-20, SC-11, AP-53, AG-53, A-52, OU-11, N-120",
       "variant": "default",
       "km": 104.211,
@@ -1385,7 +1385,7 @@
     },
     {
       "id": "road-53-reverse",
-      "from": "Ourense",
+      "from": "Orense",
       "to": "Santiago de Compostela",
       "name": "N-120, OU-11, A-52, AG-53, AP-53, SC-11, SC-20",
       "variant": "default",
@@ -1396,7 +1396,7 @@
     },
     {
       "id": "road-54",
-      "from": "Ourense",
+      "from": "Orense",
       "to": "Ponferrada",
       "name": "N-525, N-540, A-54, A-6, CL-631",
       "variant": "default",
@@ -1408,7 +1408,7 @@
     {
       "id": "road-54-reverse",
       "from": "Ponferrada",
-      "to": "Ourense",
+      "to": "Orense",
       "name": "CL-631, A-6, A-54, N-540, N-525",
       "variant": "default",
       "km": 200.643,
